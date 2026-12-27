@@ -1,0 +1,14 @@
+name: zz-check
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libre2-dev libgtest-dev libgmock-dev rapidjson-dev libutf8proc-dev
+      - run: |
+          cmake -S cpp -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DARROW_COMPUTE=ON -DARROW_WITH_RE2=ON -DARROW_WITH_UTF8PROC=ON \
+            -DARROW_BUILD_TESTS=ON -DARROW_JEMALLOC=OFF -DARROW_MIMALLOC=OFF -DARROW_DEPENDENCY_SOURCE=AUTO -DGTest_SOURCE=BUNDLED
+      - run: cmake --build build --target arrow-compute-scalar-type-test
+      - run: ./build/debug/arrow-compute-scalar-type-test --gtest_filter='*Substring*:*Count*:*Replace*'
+      - run: ./build/debug/arrow-compute-scalar-type-test
